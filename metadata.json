@@ -1,0 +1,6 @@
+{
+  "name": "SAM GPT",
+  "description": "A premium AI mobile web application with a modern dark glowing UI, streaming chat, real-time voice synthesis, AI image generation, latest AI news aggregator, and csv/text data analysis.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
