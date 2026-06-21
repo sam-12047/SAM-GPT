@@ -313,9 +313,22 @@ export default function Sidebar({
                 </select>
               </div>
 
-              <div className="p-2 rounded bg-slate-950/40 border border-slate-800 text-[10px] text-slate-400 space-y-1">
+              <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-[10px] text-slate-400 space-y-2">
                 <p>💡 <strong className="text-slate-300">Prompt Note:</strong> When enabled, SAM GPT speaks all text responses automatically.</p>
                 <p>🎤 Web voice synthesis operates locally as a fallback if Gemini TTS experiences rate limits.</p>
+                <div className="pt-2 border-t border-slate-800/50 space-y-1">
+                  <span className="text-[10px] uppercase tracking-wider text-cyan-400 font-bold block">Language Rule (Strict)</span>
+                  <p className="text-[10px] text-slate-300 leading-normal">
+                    Automatically detects and matches the exact language and script style:
+                  </p>
+                  <ul className="list-disc list-inside space-y-0.5 pl-1 text-[10px] text-slate-400">
+                    <li>Roman Urdu/Hindi (e.g. <span className="text-slate-300 italic">"kaise ho"</span>) gets Roman response.</li>
+                    <li>Urdu script (<span className="text-slate-300">اردو</span>) gets Urdu script.</li>
+                    <li>Hindi script (<span className="text-slate-300">हिंदी</span>) gets Hindi script.</li>
+                    <li>English stays in elegant pure English.</li>
+                  </ul>
+                  <p className="text-[9px] text-slate-500 italic mt-1 font-mono">Never defaults to English unless the query is pure English.</p>
+                </div>
               </div>
               
               <button

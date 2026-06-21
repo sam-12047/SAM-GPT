@@ -31,6 +31,10 @@ export interface Message {
   imageUrl?: string;
   audioBase64?: string;
   isVoiceActive?: boolean;
+  videoUrl?: string;
+  attachedFileName?: string;
+  attachedFileType?: "photo" | "video" | "document";
+  attachedFileContent?: string;
 }
 
 export interface NewsItem {

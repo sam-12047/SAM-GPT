@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import BiologyPortal from "./BiologyPortal";
 import PhysicsPortal from "./PhysicsPortal";
 import ChemistryPortal from "./ChemistryPortal";
@@ -8,7 +8,6 @@ import {
   Download,
   Newspaper,
   TrendingUp,
-  Image as ImageIcon,
   Database,
   ArrowRight,
   TrendingDown,
@@ -31,7 +30,6 @@ import {
   BookOpen,
   Binary,
   Calculator,
-  Bot,
   Sliders,
   Settings,
   Info,
@@ -299,19 +297,15 @@ const WIKI_ITEMS: WikiItem[] = [
 ];
 
 interface PreviewWorkspaceProps {
-  currentImageUrl: string | null;
-  currentImagePrompt: string | null;
   currentAnalysis: AnalysisResult | null;
   newsItems: NewsItem[];
   loadingNews: boolean;
   onRefreshNews: () => void;
-  activeWorkTab: "image" | "news" | "hacking" | "math" | "assistant";
-  setActiveWorkTab: (tab: "image" | "news" | "hacking" | "math" | "assistant") => void;
+  activeWorkTab: "news" | "hacking" | "assistant";
+  setActiveWorkTab: (tab: "news" | "hacking" | "assistant") => void;
 }
 
 export default function PreviewWorkspace({
-  currentImageUrl,
-  currentImagePrompt,
   currentAnalysis,
   newsItems,
   loadingNews,
@@ -319,8 +313,6 @@ export default function PreviewWorkspace({
   activeWorkTab,
   setActiveWorkTab,
 }: PreviewWorkspaceProps) {
-  const [downloading, setDownloading] = useState(false);
-
   // States for Cybersecurity and Ethical Hacking Hub
   const [hackingCategory, setHackingCategory] = useState<"vulnerabilities" | "methodologies" | "tools" | "defenders">("vulnerabilities");
   const [wikiSearch, setWikiSearch] = useState("");
@@ -634,24 +626,6 @@ export default function PreviewWorkspace({
     }, 1000);
   };
 
-  // Trigger browser download for base64 generated images
-  const handleDownloadImage = () => {
-    if (!currentImageUrl) return;
-    setDownloading(true);
-    try {
-      const link = document.createElement("a");
-      link.href = currentImageUrl;
-      link.download = `sam-gpt-generative-${Date.now()}.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (e) {
-      console.error("Download failed:", e);
-    } finally {
-      setTimeout(() => setDownloading(false), 800);
-    }
-  };
-
   // Safe chart drawing using dynamic configurations and custom themes
   const renderChart = (config: any) => {
     if (!config || !config.data || config.data.length === 0) {
@@ -745,24 +719,9 @@ export default function PreviewWorkspace({
           }`}
           onClick={() => setActiveWorkTab("assistant")}
         >
-          <Bot className="w-4 h-4" />
+          <Sparkles className="w-4 h-4" />
           Assistant Info
         </button>
-
-        <button
-          id="tab-image"
-          className={`flex-1 py-1.5 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold tracking-tight transition-all cursor-pointer ${
-            activeWorkTab === "image"
-              ? "bg-slate-900 border border-slate-800 text-cyan-400 glow-text-cyan shadow-md"
-              : "text-slate-400 hover:text-white"
-          }`}
-          onClick={() => setActiveWorkTab("image")}
-        >
-          <ImageIcon className="w-4 h-4" />
-          Illustration
-        </button>
-
-
 
         <button
           id="tab-news"
@@ -775,21 +734,6 @@ export default function PreviewWorkspace({
         >
           <Newspaper className="w-4 h-4" />
           AI News
-        </button>
-
-
-
-        <button
-          id="tab-math"
-          className={`flex-1 py-1.5 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold tracking-tight transition-all cursor-pointer ${
-            activeWorkTab === "math"
-              ? "bg-slate-900 border border-slate-800 text-cyan-400 glow-text-cyan shadow-md"
-              : "text-slate-400 hover:text-white"
-          }`}
-          onClick={() => setActiveWorkTab("math")}
-        >
-          <Calculator className="w-4 h-4" />
-          Math Hub
         </button>
       </div>
 
@@ -810,33 +754,41 @@ export default function PreviewWorkspace({
                 <h2 className="text-sm font-bold text-white tracking-tight">SAM GPT Knowledge Base</h2>
                 <p className="text-[11px] text-indigo-200">Interactive telemetry hub, parameter sandbox & capabilities lookup</p>
               </div>
-              <div className="w-12 h-12 bg-indigo-500/10 border border-indigo-500/30 rounded-xl flex items-center justify-center text-indigo-400 shrink-0">
-                <Bot className="w-6 h-6 animate-pulse" />
+              <div className="w-12 h-12 rounded-full flex items-center justify-center relative shadow-lg border bg-gradient-to-tr from-blue-500 to-indigo-600 animate-orb-glow border-white/10 shrink-0">
+                <div className="w-8 h-8 rounded-full bg-slate-950/80 backdrop-blur-md flex items-center justify-center border border-white/5 shadow-inner">
+                  <Sparkles className="w-4 h-4 text-indigo-400 animate-spin-slow" />
+                </div>
               </div>
             </div>
 
             {/* Matrix of Core Features & API Status */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
               {[
-                { name: "2D Vector Composer", desc: "Aesthetic illustrations", active: true },
-                { name: "3D Volumetric Modeller", desc: "Render compositions", active: true },
-                { name: "8K DSLR Photo Renderer", desc: "Cinematic realism", active: true },
-                { name: "Speech Synth (TTS)", desc: "Web voice readout", active: true },
-                { name: "Speech Input (STT)", desc: "Cross-platform voice mic", active: true },
-                { name: "Grounding Search", desc: "Live Google grounding", active: true },
-                { name: "Math Equation Proofs", desc: "Formula layout engine", active: true },
-                { name: "SecOps Exploit shell", desc: "CVE risk simulator", active: true },
-              ].map((cap, i) => (
-                <div key={i} className="bg-slate-900/40 border border-slate-800 p-2.5 rounded-xl flex items-start gap-2 h-full">
-                  <div className="mt-0.5 p-0.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 rounded">
-                    <CheckCircle className="w-3 h-3" />
+                { name: "2D Vector Composer", desc: "Aesthetic illustrations", icon: Sparkles },
+                { name: "3D Volumetric Modeller", desc: "Render compositions", icon: Layers },
+                { name: "8K DSLR Photo Renderer", desc: "Cinematic realism", icon: Eye },
+                { name: "Speech Synth (TTS)", desc: "Web voice readout", icon: Cpu },
+                { name: "Speech Input (STT)", desc: "Cross-platform voice mic", icon: Fingerprint },
+                { name: "Grounding Search", desc: "Live Google grounding", icon: Search },
+                { name: "Math Equation Proofs", desc: "Formula layout engine", icon: Calculator },
+                { name: "Code Generator", desc: "Multi-language programming", icon: Terminal },
+              ].map((cap, i) => {
+                const IconComponent = cap.icon;
+                return (
+                  <div key={i} className="bg-slate-900/40 border border-slate-800 p-2.5 rounded-xl flex items-start gap-2.5 h-full relative overflow-hidden group hover:border-slate-700/60 transition-all duration-300">
+                    <div className="p-1.5 bg-indigo-500/10 text-indigo-400 rounded-lg shrink-0">
+                      <IconComponent className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0 flex-1 pr-4">
+                      <h4 className="text-[11px] font-bold text-slate-200 leading-tight truncate">{cap.name}</h4>
+                      <p className="text-[9px] text-slate-500 leading-none mt-1 truncate">{cap.desc}</p>
+                    </div>
+                    <div className="absolute top-1.5 right-1.5 p-0.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 rounded-md scale-95">
+                      <CheckCircle className="w-2.5 h-2.5" />
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h4 className="text-[11px] font-bold text-slate-200 leading-tight truncate">{cap.name}</h4>
-                    <p className="text-[9px] text-slate-500 leading-none mt-1 truncate">{cap.desc}</p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Comprehensive Biology Student Hub Portal */}
@@ -1222,75 +1174,6 @@ export default function PreviewWorkspace({
             </div>
           </div>
         )}
-
-        {/* TABS 1: Images */}
-        {activeWorkTab === "image" && (
-          <div className="space-y-4 animate-fadeIn">
-            {currentImageUrl ? (
-              <div className="rounded-2xl overflow-hidden border border-slate-800/80 bg-slate-900/40 p-3 space-y-3.5 shadow-xl">
-                <div className="relative group rounded-xl overflow-hidden aspect-square flex items-center justify-center bg-slate-950">
-                  <img
-                    src={currentImageUrl}
-                    alt={currentImagePrompt || "SAM GPT generated"}
-                    className="object-cover w-full h-full transition-transform duration-500 hover:scale-105"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex justify-between items-end opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <p className="text-[10px] text-slate-300 line-clamp-2 max-w-[70%] italic">
-                      {currentImagePrompt}
-                    </p>
-                    <button
-                      id="download-hover-btn"
-                      onClick={handleDownloadImage}
-                      className="p-1 px-2.5 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white transition-all text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
-                    >
-                      {downloading ? "Saving..." : <><Download className="w-3 h-3" /> Save</>}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono tracking-widest text-cyan-400 font-bold uppercase">
-                      Generated Asset
-                    </span>
-                    <button
-                      id="download-bottom-btn"
-                      onClick={handleDownloadImage}
-                      className="flex items-center gap-1 px-3 py-1 bg-slate-800 hover:bg-slate-700 hover:text-white text-slate-300 rounded-lg border border-slate-750 transition-all font-medium text-xs cursor-pointer"
-                    >
-                      {downloading ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-cyan-400" />
-                          Downloaded
-                        </>
-                      ) : (
-                        <>
-                          <Download className="w-3.5 h-3.5" />
-                          Download HQ
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  <blockquote className="p-3 rounded-lg border-l-2 border-cyan-500 bg-slate-950/80 text-xs text-slate-300 leading-relaxed italic">
-                    "{currentImagePrompt}"
-                  </blockquote>
-                </div>
-              </div>
-            ) : (
-              <div className="h-[50vh] flex flex-col items-center justify-center text-center p-6 rounded-2xl border border-dashed border-slate-800 bg-slate-900/10">
-                <div className="w-16 h-16 rounded-2xl bg-slate-900 flex items-center justify-center border border-slate-800 mb-4 shadow-xl">
-                  <ImageIcon className="w-7 h-7 text-slate-500 animate-pulse" />
-                </div>
-                <h3 className="font-sans font-bold text-sm text-gray-200">Creative Studio Offline</h3>
-                <p className="text-xs text-slate-500 mt-1.5 max-w-xs leading-relaxed">
-                  Enter an image prompt like <span className="text-cyan-400 font-mono">"Create Image of a futuristic cyberpunk cityscape"</span> in the chat, or tap <span className="font-semibold text-slate-300">Create Image</span> to launch the creator agent.
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-
 
 
         {/* TABS 3: Artificial Intelligence News Feed */}
@@ -1738,568 +1621,6 @@ export default function PreviewWorkspace({
                 ))}
               </div>
             </div>
-          </div>
-        )}
-
-        {/* TABS 5: Mathematics & Data Science Hub */}
-        {activeWorkTab === "math" && (
-          <div className="space-y-5 animate-fadeIn">
-            {/* Header Banner */}
-            <div className="flex items-center justify-between bg-slate-900/60 border border-slate-800 p-4 rounded-2xl shadow-xl">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-violet-950/40 border border-violet-855/50 flex items-center justify-center text-violet-400">
-                  <Binary className="w-5 h-5 animate-pulse" />
-                </div>
-                <div>
-                  <h3 className="text-xs font-bold text-slate-100 flex items-center gap-1.5 uppercase tracking-wide">
-                    Mathematics & Data Science Console
-                    <span className="text-[9px] bg-violet-500/10 text-violet-400 border border-violet-500/20 px-1.5 py-0.5 rounded">MATH LAB</span>
-                  </h3>
-                  <p className="text-[10px] text-slate-400 leading-none mt-1">Interactive algebraic models, log estimators, and data structure tracks</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Selection Rail */}
-            <div className="flex border border-slate-900 p-1 bg-slate-950 rounded-xl gap-1">
-              <button
-                onClick={() => setMathSubCategory("algebra")}
-                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold tracking-tight transition-all cursor-pointer ${
-                  mathSubCategory === "algebra"
-                    ? "bg-slate-950 border border-slate-850/80 text-violet-400 font-extrabold"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Algebra & Logarithms
-              </button>
-              <button
-                onClick={() => setMathSubCategory("datascience")}
-                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold tracking-tight transition-all cursor-pointer ${
-                  mathSubCategory === "datascience"
-                    ? "bg-slate-950 border border-slate-850/80 text-violet-400 font-extrabold"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Regression & Data Sci
-              </button>
-              <button
-                onClick={() => setMathSubCategory("datastructures")}
-                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold tracking-tight transition-all cursor-pointer ${
-                  mathSubCategory === "datastructures"
-                    ? "bg-slate-950 border border-slate-850/80 text-violet-400 font-extrabold"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Data Structures Lab
-              </button>
-              <button
-                onClick={() => setMathSubCategory("data_logarithms")}
-                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold tracking-tight transition-all cursor-pointer ${
-                  mathSubCategory === "data_logarithms"
-                    ? "bg-slate-950 border border-slate-850/80 text-violet-400 font-extrabold"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Log Encyclopedias
-              </button>
-            </div>
-
-            {/* SUBCATEGORY 1: Algebra & Logarithms Lab */}
-            {mathSubCategory === "algebra" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fadeIn">
-                {/* Logarithm Card */}
-                <div className="bg-slate-900/20 border border-slate-900 rounded-2xl p-4 space-y-3.5">
-                  <div className="flex items-center gap-1.5">
-                    <Calculator className="w-4 h-4 text-violet-400" />
-                    <span className="text-[10px] font-mono tracking-wider font-extrabold text-violet-400 uppercase">
-                      Logarithmic Solver
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-slate-400 leading-normal">
-                    Computes arbitrary logs: <span className="font-mono text-violet-400 bg-violet-950/25 px-1 rounded">log_b(x) = y</span> based on change-of-base variables.
-                  </p>
-
-                  <div className="space-y-2.5">
-                    <div>
-                      <label className="text-[9px] font-mono font-bold text-slate-400 uppercase">Input Value (x)</label>
-                      <input
-                        type="number"
-                        value={algebraNum}
-                        onChange={(e) => setAlgebraNum(Math.max(0.1, Number(e.target.value)))}
-                        className="w-full bg-slate-950 border border-slate-850 rounded-xl px-3 py-1.5 text-xs text-slate-200 mt-1 focus:border-violet-500 font-mono outline-none transition-all"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[9px] font-mono font-bold text-slate-400 uppercase">Log Base (b)</label>
-                      <input
-                        type="number"
-                        value={algebraBase}
-                        onChange={(e) => setAlgebraBase(Math.max(1.1, Number(e.target.value)))}
-                        className="w-full bg-slate-950 border border-slate-850 rounded-xl px-3 py-1.5 text-xs text-slate-200 mt-1 focus:border-violet-500 font-mono outline-none transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="p-3 bg-slate-950 border border-slate-900 rounded-xl leading-relaxed space-y-1">
-                    <div className="text-[11px] font-mono text-violet-400 font-bold">
-                      {solveLogarithm().error ? (
-                        <span className="text-rose-450">{solveLogarithm().error}</span>
-                      ) : (
-                        <span>Value: {solveLogarithm().result}</span>
-                      )}
-                    </div>
-                    {!solveLogarithm().error && (
-                      <p className="text-[10px] text-slate-400 font-sans mt-1">
-                        {solveLogarithm().explanation}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Quadratic Card */}
-                <div className="bg-slate-900/20 border border-slate-900 rounded-2xl p-4 space-y-3.5">
-                  <div className="flex items-center gap-1.5">
-                    <Binary className="w-4 h-4 text-violet-400" />
-                    <span className="text-[10px] font-mono tracking-wider font-extrabold text-violet-400 uppercase">
-                      Quadratic Formula Resolver
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-slate-400 leading-normal">
-                    Computes solutions for <span className="font-mono text-violet-400 bg-violet-950/25 px-1 rounded">ax² + bx + c = 0</span>.
-                  </p>
-
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="text-[9px] font-mono font-bold text-slate-400 uppercase">a</label>
-                      <input
-                        type="number"
-                        value={quadA}
-                        onChange={(e) => setQuadA(Number(e.target.value))}
-                        className="w-full bg-slate-950 border border-slate-850 rounded-xl px-2 py-1.5 text-xs text-slate-200 mt-1 focus:border-violet-500 font-mono text-center outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[9px] font-mono font-bold text-slate-400 uppercase">b</label>
-                      <input
-                        type="number"
-                        value={quadB}
-                        onChange={(e) => setQuadB(Number(e.target.value))}
-                        className="w-full bg-slate-950 border border-slate-850 rounded-xl px-2 py-1.5 text-xs text-slate-200 mt-1 focus:border-violet-500 font-mono text-center outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[9px] font-mono font-bold text-slate-400 uppercase">c</label>
-                      <input
-                        type="number"
-                        value={quadC}
-                        onChange={(e) => setQuadC(Number(e.target.value))}
-                        className="w-full bg-slate-950 border border-slate-850 rounded-xl px-2 py-1.5 text-xs text-slate-200 mt-1 focus:border-violet-500 font-mono text-center outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="p-3 bg-slate-950 border border-slate-900 rounded-xl space-y-1 font-mono text-[10px] leading-relaxed">
-                    <div className="text-slate-450 uppercase text-[8px] font-bold tracking-wider">Root Computations:</div>
-                    <div className="text-violet-400 font-bold">Root 1 (x₁): {solveQuadratic().root1}</div>
-                    <div className="text-violet-400 font-bold">Root 2 (x₂): {solveQuadratic().root2}</div>
-                    <p className="text-slate-400 text-[9.5px] font-sans mt-1.5 leading-normal">
-                      {solveQuadratic().explanation}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* SUBCATEGORY 2: Data Science Regression Lab */}
-            {mathSubCategory === "datascience" && (
-              <div className="border border-slate-900 rounded-2xl bg-slate-900/10 p-4 space-y-4 animate-fadeIn">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono tracking-widest text-violet-400 font-extrabold uppercase">
-                    Interactive Curve Fitting Simulator
-                  </span>
-                  <p className="text-[10px] text-slate-400">
-                    Adjust mathematical parameters dynamically below to observer regression fits.
-                  </p>
-                </div>
-
-                {/* Model Sliders */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-950 border border-slate-900 p-3 rounded-xl text-[10px] text-slate-350">
-                  <div className="space-y-3">
-                    {/* Method Selector */}
-                    <div>
-                      <span className="text-[9.5px] font-mono font-bold text-slate-450 block mb-1.5 uppercase">Regression Function Model</span>
-                      <div className="flex gap-1.5">
-                        {["linear", "logarithmic", "exponential"].map((method) => (
-                          <button
-                            key={method}
-                            onClick={() => setDsRegMethod(method as any)}
-                            className={`flex-1 py-1 rounded text-[9.5px] font-medium border capitalize cursor-pointer transition-all ${
-                              dsRegMethod === method
-                                ? "bg-violet-950/30 border-violet-500/40 text-violet-400"
-                                : "bg-slate-900/40 border-slate-850 text-slate-400 hover:text-slate-200"
-                            }`}
-                          >
-                            {method}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Slope Slider */}
-                    <div>
-                      <div className="flex justify-between font-mono text-[9px] mb-1">
-                        <span>SLOPE (m):</span>
-                        <span className="text-violet-450 font-bold">{dsSlope}</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="-3"
-                        max="5"
-                        step="0.1"
-                        value={dsSlope}
-                        onChange={(e) => setDsSlope(Number(e.target.value))}
-                        className="w-full accent-violet-500 h-1 rounded-lg outline-none cursor-pointer"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 justify-between flex flex-col">
-                    {/* Intercept Slider */}
-                    <div>
-                      <div className="flex justify-between font-mono text-[9px] mb-1">
-                        <span>Y-INTERCEPT (c):</span>
-                        <span className="text-violet-450 font-bold">{dsIntercept}</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="10"
-                        step="0.5"
-                        value={dsIntercept}
-                        onChange={(e) => setDsIntercept(Number(e.target.value))}
-                        className="w-full accent-violet-500 h-1 rounded-lg outline-none cursor-pointer"
-                      />
-                    </div>
-
-                    {/* Noise Slider */}
-                    <div>
-                      <div className="flex justify-between font-mono text-[9px] mb-1">
-                        <span>DATA NOISE:</span>
-                        <span className="text-violet-450 font-bold">{dsNoise}</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="4"
-                        step="0.1"
-                        value={dsNoise}
-                        onChange={(e) => setDsNoise(Number(e.target.value))}
-                        className="w-full accent-violet-500 h-1 rounded-lg outline-none cursor-pointer"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Recharts plotting window */}
-                <div className="h-56 bg-slate-950 border border-slate-900/50 p-2.5 rounded-xl flex items-center justify-center font-mono">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={getRegressionDataset()} margin={{ top: 12, right: 12, left: -22, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
-                      <XAxis dataKey="x" stroke="#475569" fontSize={9} />
-                      <YAxis stroke="#475569" fontSize={9} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: "#020617", border: "1px solid #1e293b", borderRadius: "10px" }}
-                        labelStyle={{ color: "#8b5cf6", fontWeight: "bold", fontSize: 9 }}
-                        itemStyle={{ fontSize: 9 }}
-                      />
-                      <Legend wrapperStyle={{ fontSize: 9, color: "#94a3b8" }} />
-                      <Line
-                        type="monotone"
-                        name="Observed Plot (Noisy)"
-                        dataKey="Observed (Scatter)"
-                        stroke="#ec4899"
-                        strokeWidth={0}
-                        dot={{ r: 4, stroke: '#ec4899', strokeWidth: 1.5, fill: '#fbcfe8' }}
-                      />
-                      <Line
-                        type="monotone"
-                        name="Regression Line (True)"
-                        dataKey="Regression Trend (Ideal)"
-                        stroke="#8b5cf6"
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            )}
-
-            {/* SUBCATEGORY 3: Data Structures Sandbox */}
-            {mathSubCategory === "datastructures" && (
-              <div className="border border-slate-900 rounded-2xl bg-slate-900/10 p-4 space-y-4 animate-fadeIn">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono tracking-widest text-violet-400 font-extrabold uppercase">
-                    Interactive Memory Structures Sandbox
-                  </span>
-                  <p className="text-[10px] text-slate-400">
-                    Interact with stacks, queues, or binary search structures directly to inspect memory order.
-                  </p>
-                </div>
-
-                {/* Structure Selector */}
-                <div className="flex border-b border-slate-900/40 p-1 bg-slate-950/40 rounded-xl gap-1">
-                  {(["stack", "queue", "bst"] as const).map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => setDsStructType(type)}
-                      className={`flex-1 py-1 rounded text-[9.5px] font-bold uppercase transition-all cursor-pointer ${
-                        dsStructType === type
-                          ? "bg-slate-950 border border-slate-850/80 text-violet-400"
-                          : "text-slate-400 hover:text-white"
-                      }`}
-                    >
-                      {type === "bst" ? "Binary Search Tree" : type}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Controls */}
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={dsMemInput}
-                    onChange={(e) => setDsMemInput(e.target.value.replace(/[^A-Za-z0-9_]/g, ""))}
-                    placeholder="Enter element name..."
-                    className="flex-1 bg-slate-950 border border-slate-850 focus:border-violet-550 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-650 font-mono outline-none"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && dsMemInput) {
-                        setDsMemArray(prev => [...prev, dsMemInput]);
-                        setDsMemInput("");
-                      }
-                    }}
-                  />
-                  <button
-                    onClick={() => {
-                      if (!dsMemInput) return;
-                      setDsMemArray(prev => [...prev, dsMemInput]);
-                      setDsMemInput("");
-                    }}
-                    className="py-1.5 px-3.5 bg-violet-650 hover:bg-violet-750 text-white rounded-lg font-bold text-[11px] cursor-pointer transition-all shadow"
-                  >
-                    Add / Enqueue
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (dsMemArray.length === 0) return;
-                      if (dsStructType === "stack") {
-                        // Pop from top of stack (last element)
-                        setDsMemArray(prev => prev.slice(0, prev.length - 1));
-                      } else {
-                        // Dequeue from queue head/first element
-                        setDsMemArray(prev => prev.slice(1));
-                      }
-                    }}
-                    disabled={dsMemArray.length === 0 || dsStructType === "bst"}
-                    className="py-1.5 px-3 bg-slate-950 hover:bg-slate-900 border border-slate-850 text-slate-350 text-[11px] font-bold rounded-lg cursor-pointer transition-all disabled:opacity-40"
-                  >
-                    Pop / Dequeue
-                  </button>
-                </div>
-
-                {/* Structural Graphic Block */}
-                <div className="p-4 bg-slate-950 rounded-2xl border border-slate-905 overflow-x-auto min-h-[145px] flex items-center justify-center">
-                  {dsMemArray.length === 0 ? (
-                    <span className="text-[10px] text-slate-600 font-mono">Structure Empty. Insert nodes to compile representation...</span>
-                  ) : dsStructType === "stack" ? (
-                    /* STACK VISUAL (Vertical blocks bottom-up) */
-                    <div className="flex flex-col-reverse gap-1.5 w-full max-w-[280px]">
-                      {dsMemArray.map((node, idx) => {
-                        const isTop = idx === dsMemArray.length - 1;
-                        const isBase = idx === 0;
-                        return (
-                          <div
-                            key={idx}
-                            className={`p-2 rounded border border-violet-950 flex items-center justify-between font-mono text-[10px] leading-none transition-all duration-300 animate-slideUp ${
-                              isTop ? "bg-violet-950/40 text-violet-400 border-violet-550 shadow-md" : "bg-slate-900/60 text-slate-400"
-                            }`}
-                          >
-                            <span className="text-slate-500 font-bold select-none">[0x{ (1024 + idx * 4).toString(16).toUpperCase() }]</span>
-                            <span className="font-semibold">{node}</span>
-                            <span className="text-[8px] font-bold select-none text-violet-550">
-                              {isTop ? "<- TOP (Pointer)" : isBase ? "<- BASE" : ""}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : dsStructType === "queue" ? (
-                    /* QUEUE VISUAL (Horizontal trail) */
-                    <div className="flex items-center gap-1.5 overflow-x-auto py-2">
-                      {dsMemArray.map((node, idx) => {
-                        const isHead = idx === 0;
-                        const isTail = idx === dsMemArray.length - 1;
-                        return (
-                          <React.Fragment key={idx}>
-                            <div
-                              className={`p-2.5 rounded border border-violet-950 flex flex-col items-center gap-1 font-mono text-[10px] min-w-[90px] text-center leading-none transition-all animate-fadeIn ${
-                                isHead
-                                  ? "bg-violet-950/40 text-violet-400 border-violet-550 shadow-md"
-                                  : "bg-slate-900/60 text-slate-400"
-                              }`}
-                            >
-                              <span className="text-[8px] text-slate-500 font-bold uppercase tracking-wider select-none">
-                                {isHead ? "FRONT/HEAD" : isTail ? "REAR/TAIL" : `INDEX ${idx}`}
-                              </span>
-                              <span className="font-bold">{node}</span>
-                              <span className="text-[8px] text-slate-650">0x{ (4096 + idx * 8).toString(16).toUpperCase() }</span>
-                            </div>
-                            {idx < dsMemArray.length - 1 && (
-                              <ArrowRight className="w-3.5 h-3.5 text-violet-600 shrink-0 select-none" />
-                            )}
-                          </React.Fragment>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    /* BINARY SEARCH TREE VISUAL (Recursive-Like Hierarchy Representation) */
-                    <div className="flex flex-col items-center gap-4 w-full">
-                      <div className="flex flex-col items-center">
-                        <div className="bg-violet-950/40 border border-violet-550 text-violet-400 text-[10px] font-mono font-bold py-1.5 px-3.5 rounded-xl shadow-md">
-                          Root Node: {dsMemArray[0] || "NULL"}
-                        </div>
-                        {dsMemArray.length > 1 && (
-                          <div className="w-1.5 h-3.5 bg-slate-800" />
-                        )}
-                      </div>
-
-                      {dsMemArray.length > 1 && (
-                        <div className="flex justify-around w-full gap-4 relative">
-                          {/* Inner branching graphic */}
-                          <div className="absolute top-0 left-1/4 right-1/4 h-px bg-slate-850" />
-                          
-                          {/* Left branch */}
-                          <div className="flex flex-col items-center flex-1">
-                            <div className="flex items-center gap-1">
-                              <span className="text-[8px] text-slate-500 font-mono">L</span>
-                              <div className="bg-slate-900 border border-slate-800 text-slate-300 text-[9.5px] font-mono py-1 px-2.5 rounded-lg">
-                                {dsMemArray[1] || "NULL"}
-                              </div>
-                            </div>
-                            {dsMemArray.length > 3 && (
-                              <div className="flex gap-2 mt-2 pt-1.5 border-t border-slate-900 w-full justify-around text-[8px] font-mono text-slate-400">
-                                <div>LL: {dsMemArray[3] || "-"}</div>
-                                <div>LR: {dsMemArray[4] || "-"}</div>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Right branch */}
-                          <div className="flex flex-col items-center flex-1">
-                            <div className="flex items-center gap-1">
-                              <span className="text-[8px] text-slate-500 font-mono">R</span>
-                              <div className="bg-slate-900 border border-slate-800 text-slate-300 text-[9.5px] font-mono py-1 px-2.5 rounded-lg">
-                                {dsMemArray[2] || "NULL"}
-                              </div>
-                            </div>
-                            {dsMemArray.length > 5 && (
-                              <div className="flex gap-2 mt-2 pt-1.5 border-t border-slate-900 w-full justify-around text-[8px] font-mono text-slate-400 font-normal">
-                                <div>RL: {dsMemArray[5] || "-"}</div>
-                                <div>RR: {dsMemArray[6] || "-"}</div>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* SUBCATEGORY 4: Master Mathematics Encyclopedia */}
-            {mathSubCategory === "data_logarithms" && (
-              <div className="border border-slate-900 rounded-2xl bg-slate-950 overflow-hidden shadow-xl space-y-3 p-4 animate-fadeIn">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-900 pb-3">
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] font-mono tracking-widest text-violet-400 font-extrabold uppercase">
-                      Logarithms & Data Science Bibliography
-                    </span>
-                    <p className="text-[10px] text-slate-400">Search structural principles, logarithmic expansions, and mathematics properties</p>
-                  </div>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={mathWikiSearch}
-                      onChange={(e) => setMathWikiSearch(e.target.value)}
-                      placeholder="Search concepts, formulas..."
-                      className="bg-slate-900/60 border border-slate-800 text-xs px-3.5 py-1.5 rounded-xl text-slate-200 placeholder-slate-500 outline-none w-full sm:w-44 focus:border-violet-500 transition-all pl-8"
-                    />
-                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5 animate-pulse" />
-                  </div>
-                </div>
-
-                {/* List of matched items */}
-                <div className="space-y-3.5 pt-1.5 max-h-[440px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-900">
-                  {MATH_WIKI_ITEMS.filter((item) => {
-                    return (
-                      item.title.toLowerCase().includes(mathWikiSearch.toLowerCase()) ||
-                      item.conceptName.toLowerCase().includes(mathWikiSearch.toLowerCase()) ||
-                      item.description.toLowerCase().includes(mathWikiSearch.toLowerCase()) ||
-                      (item.formula && item.formula.toLowerCase().includes(mathWikiSearch.toLowerCase()))
-                    );
-                  }).map((item, index) => (
-                    <div
-                      key={index}
-                      className="group border border-slate-850/60 leading-relaxed bg-slate-905/30 hover:bg-slate-900/40 p-4 rounded-2xl transition-all duration-300 space-y-3 flex flex-col justify-between shadow-md"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h4 className="text-xs font-bold text-slate-100 group-hover:text-violet-400 transition-colors flex items-center gap-1.5 leading-snug">
-                            <BookOpen className="w-3.5 h-3.5 text-violet-400 shrink-0" />
-                            {item.title}
-                          </h4>
-                          <span className="text-[9px] font-mono text-slate-500 mt-0.5 block font-semibold">{item.conceptName}</span>
-                        </div>
-                        <span className={`text-[8.5px] font-mono font-bold tracking-widest px-2 py-0.5 rounded-md border capitalize ${
-                          item.category === "data_logarithms"
-                            ? "bg-violet-950/20 border-violet-500/20 text-violet-400"
-                            : item.category === "datascience"
-                            ? "bg-pink-955/20 border-pink-500/20 text-pink-400"
-                            : item.category === "datastructures"
-                            ? "bg-emerald-950/20 border-emerald-500/20 text-emerald-400"
-                            : "bg-blue-950/20 border-blue-500/20 text-blue-400"
-                        }`}>
-                          {item.category.replace("_", " ")}
-                        </span>
-                      </div>
-
-                      {item.formula && (
-                        <div className="bg-slate-950/90 border border-slate-900 p-2.5 rounded-lg leading-none font-mono text-[10px] text-violet-400 flex items-center justify-between">
-                          <span>{item.formula}</span>
-                          {item.complexity && (
-                            <span className="text-[8.5px] font-sans font-bold text-emerald-400">{item.complexity}</span>
-                          )}
-                        </div>
-                      )}
-
-                      <p className="text-[11px] text-slate-400 leading-relaxed">
-                        {item.description}
-                      </p>
-
-                      <div className="grid grid-cols-1 pt-2 border-t border-slate-900 text-[10px] leading-relaxed">
-                        <div className="space-y-1">
-                          <span className="text-[9px] font-bold text-violet-400 uppercase font-mono tracking-wider block bg-violet-950/10 w-max px-1.5 py-0.2 rounded">
-                            Application & Systems Deployment
-                          </span>
-                          <p className="text-slate-450">{item.application}</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         )}
       </div>

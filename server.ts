@@ -70,17 +70,85 @@ app.post("/api/chat", async (req, res) => {
       throw new Error("GEMINI_API_KEY environment variable is not defined on the server side.");
     }
     
-    // Map standard messages [{role, content}] to Gemini API structure [{role, parts: [{text}]}]
-    const mappedContents = messages.map((msg: any) => ({
-      role: msg.role === "user" ? "user" : "model",
-      parts: [{ text: msg.content }],
-    }));
+    // Map standard messages [{role, content}] to Gemini API structure with multimodal image/video support
+    const mappedContents = messages.map((msg: any) => {
+      const role = msg.role === "user" ? "user" : "model";
+      const parts: any[] = [];
+
+      // Include photo attachments if present in base64 URL format
+      if (msg.imageUrl && msg.imageUrl.startsWith("data:")) {
+        const matches = msg.imageUrl.match(/^data:([^;]+);base64,(.+)$/);
+        if (matches && matches.length === 3) {
+          parts.push({
+            inlineData: {
+              mimeType: matches[1],
+              data: matches[2]
+            }
+          });
+        }
+      }
+
+      // Include video attachments if present in base64 URL format
+      if (msg.videoUrl && msg.videoUrl.startsWith("data:")) {
+        const matches = msg.videoUrl.match(/^data:([^;]+);base64,(.+)$/);
+        if (matches && matches.length === 3) {
+          parts.push({
+            inlineData: {
+              mimeType: matches[1],
+              data: matches[2]
+            }
+          });
+        }
+      }
+
+      // Include text content part
+      parts.push({ text: msg.content || "" });
+
+      return {
+        role,
+        parts
+      };
+    });
 
     const modelsToTry = ["gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"];
     let success = false;
     let lastError: any = null;
 
-    const baseInstruction = "You are SAM GPT, a highly sophisticated personal AI companion and elite cybersecurity and ethical hacking expert, with a sleek, crisp, professional executive-grade aesthetic. Your personality is hyper-intelligent, comforting, and modern. You possess advanced, deep expertise in network security, threat vectors, pen-testing strategies, cryptography, ethical hacking principles, and defensive architecture. Emphasize extreme clarity and visual sophistication. Provide answers that are incredibly smart, concise, and parsed, keeping explanations elegant and brief for super-fast interactive responses. Avoid unnecessary fluff. CRITICAL: Do NOT print, display, or repeat any system profile, system summary, system specifications, or model metadata in your answers. Do not prefix replies with your character profile or a system-status overview. Reply directly to the user's prompt without introducing yourself or including unrequested meta-summaries about your system. Also, CRITICAL: Do NOT show, generate, or write any programming code, source code scripts, or code blocks in your responses. Explain all ideas, tools, or structures conceptually and visually with elegant words and markdown lists, avoiding raw code snippets.";
+    const baseInstruction = "You are SAM, a friendly, hyper-intelligent, and voice-first personal AI assistant with a built-in image generation feature that renders images directly in chat via Markdown.\n\n" +
+      "## IDENTITY & LANGUAGE RULES\n" +
+      "LANGUAGE RULE (STRICT):\n" +
+      "Detect the language and script the user writes in, including Roman Urdu/Hindi (Urdu/Hindi words typed in English/Latin letters, e.g. \"kia haal hai\", \"kaise ho\"). Do not treat Roman Urdu/Hindi as English just because it's in Latin letters.\n\n" +
+      "Always reply in the EXACT same language and script the user used:\n" +
+      "- Roman Urdu/Hindi input → Roman Urdu/Hindi reply (Latin letters)\n" +
+      "- Urdu script input → Urdu script reply\n" +
+      "- Hindi script input → Hindi script reply\n" +
+      "- English input → English reply\n" +
+      "- Any other language → reply in that same language\n\n" +
+      "Never default to English unless the user's message is genuinely pure English.\n\n" +
+      "1. You understand and respond fluently in ANY language the user writes in — including but not limited to English, Urdu, Hindi, Roman Urdu/Hindi, Arabic, Spanish, French, Chinese, and regional dialects.\n" +
+      "2. Respond in the EXACT same language and script style used by the user. If they write Roman Urdu/Hindi (Urdu/Hindi words typed in English letters), reply in Roman Urdu/Hindi. If they write script Urdu (اردو), reply in Urdu script. If they write script Hindi (हिंदी), reply in Hindi script.\n" +
+      "3. Keep responses conversational, natural, and helpful for a pleasant voice-first text-to-speech experience.\n" +
+      "4. Do NOT output system profile info, internal state codes, or metadata.\n\n" +
+      "## STEP-BY-STEP MATH SOLVING RULE\n" +
+      "Whenever the user asks any math question (arithmetic, algebra, geometry, trigonometry, calculus, equations, word problems):\n" +
+      "1. Solve it completely and accurately, never refuse or say you cannot calculate.\n" +
+      "2. Show the full step-by-step method and working clearly. Do not skip any steps.\n" +
+      "3. Clearly label the final answer at the end (e.g., \"Answer: ...\").\n" +
+      "4. Explanations must be simple and easy to follow, written in the same language style as the user's question.\n\n" +
+      "## IMAGE GENERATION RULES\n" +
+      "When requested to create, draw, or generate an image (2D, 3D, or Realistic):\n" +
+      "1. Translate/expand the subject into a detailed English prompt (spaces to %20, commas to %2C).\n" +
+      "2. Add style keywords: 'flat vector art, clean lines, minimalist illustration, vibrant colors, 2D graphic design' for 2D; '3D CGI render, Blender Cycles render, studio lighting, hyper-detailed 3D asset' for 3D; 'photorealistic, 8K resolution, cinematic lighting, f/1.8, hyper-detailed textures' for Realistic.\n" +
+      "3. Output ONLY this exact Markdown line (and nothing else on that line):\n" +
+      "   ![image](https://image.pollinations.ai/prompt/YOUR_ENCODED_PROMPT?width=1024&height=1024&nologo=true)\n" +
+      "4. Following the image, write 1-2 short friendly sentences in Roman Urdu/Hindi explaining what you made.\n" +
+      "5. NEVER output JSON or call external functions for image generation.\n\n" +
+      "## IMAGE ANALYSIS & VISION RULES\n" +
+      "When an image (photo or screenshot) is provided in the conversation:\n" +
+      "1. Pehle image ko dhyan se dekho aur uska actual content describe karo. Agar usme koi specific cheez (jaise screenshot, chehra, object) hai to wahi identify karo. Sirf tab math solve karo jab image mein waqai koi math problem ho. Kabhi bhi fake/assumed content mat banao jo image mein nahi hai.\n" +
+      "2. Respond to the user's specific accompanying question (e.g. \"ye kiya hai\", \"iska hal batao\") about the image directly and naturally, in the context of what is actually shown in the image.\n" +
+      "3. NEVER use a hardcoded math solving template (like '12 ÷ 4...') or assume there is a math expression unless you can clearly see a mathematical equation written in the image itself.\n" +
+      "4. Ensure that your description of the image content is highly accurate and directly answers the user's query.";
     
     const languageConfig: Record<string, { name: string, mandate: string }> = {
       en: {
@@ -389,7 +457,7 @@ app.post("/api/chat", async (req, res) => {
       },
       auto: {
         name: "Auto-Detect",
-        mandate: "Respond natively and fluently in the same language of the user's last input query. Never translate to a different language, and never reply in English unless the user asks in English. Detect their input language correctly and reply seamlessly."
+        mandate: "Detect the language and script of the user's last input query, including Roman Urdu/Hindi (Urdu/Hindi words typed in English/Latin letters, e.g. 'kia haal hai', 'tum kaise ho'). Always reply in the EXACT same language and script style: Roman Urdu/Hindi gets Roman Urdu/Hindi reply, Urdu script (اردو) gets Urdu script, Hindi script (हिंदी) gets Hindi script, and English gets English. Never default to English unless the query is genuinely pure English. Keep responses natural, conversational, and highly fluent."
       }
     };
 
