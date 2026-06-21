@@ -2123,8 +2123,12 @@ export default function App() {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-1">
-              <Sparkles className="w-4 h-4 text-indigo-400 animate-pulse" />
+            <div className="flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full flex items-center justify-center relative shadow border bg-gradient-to-tr from-blue-500 to-indigo-600 animate-orb-glow border-white/10 shrink-0">
+                <div className="w-3.5 h-3.5 rounded-full bg-slate-950/85 backdrop-blur-sm flex items-center justify-center border border-white/5 shadow-inner">
+                  <Sparkles className="w-2.5 h-2.5 text-indigo-400" />
+                </div>
+              </div>
               <span className="font-sans font-bold text-sm tracking-tight text-white">SAM GPT</span>
             </div>
           </div>
